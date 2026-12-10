@@ -1,65 +1,142 @@
-
 # Long-Term Changes in Adélie Penguin Nest Counts at Cape Bird South (1984–2024)
-**Authors:** Melody Qu and Wendy Li
+
+**Authors:** Melody Qu and Wendy Li  
+**Course:** CSE 163, Autumn 2026
 
 ## Project Overview
-This project examines changes in Adélie penguin nest counts at Cape Bird South, Antarctica, from 1984 to 2024. The analysis explores long-term trends, differences between two time periods, and the largest year-to-year changes in nest counts.
+
+This project examines changes in Adélie penguin nest counts at Cape Bird South, Antarctica, from 1984 to 2024. We study the overall trend, compare two time periods, and identify the largest changes between consecutive breeding seasons.
 
 ## Research Questions
+
 1. What is the overall trend in nest counts from 1984 to 2024?
 2. Are the trends different between 1984–2003 and 2004–2024?
 3. Which consecutive years had the biggest increase and decrease in nest counts?
 
 ## Dataset
-The dataset comes from the Mapping Application for Penguin Populations and Projected Dynamics (MAPPPD), Version 5.0.
+
+We use data from the Mapping Application for Penguin Populations and Projected Dynamics (MAPPPD), Version 5.0.
+
 - Dataset website: https://www.penguinmap.com/mapppd/
 - Download link: https://www.penguinmap.com/mapppd/DownloadAll
 - Original dataset: 5,487 rows and 15 columns
 - Filtered dataset: 40 breeding-season observations
-- Study location: Cape Bird South, Antarctica
+- Location: Cape Bird South, Antarctica
 - Species: Adélie penguin
 - Count type: Nests
-- Observation method: Aerial surveys
+- Survey method: Aerial
 - Study period: 1984–2024
 
-There is no observation for 2020. The original CSV file is not included in this repository.
+There is no observation for 2020. We leave this year missing instead of estimating a value. The original CSV file is not included in this repository.
+
+## Project Files
+
+- `eda.py`: Runs the main analysis, prints summary statistics and research results, performs the sensitivity analysis, and generates visualizations.
+- `penguin_utils.py`: Contains functions for filtering the penguin data, calculating changes between consecutive years, and calculating lag-one correlations.
+- `test_eda.py`: Tests the data processing functions using small DataFrames with known expected results.
+- `penguin_trend.png`: Line plot of nest counts over time.
+- `penguin_distribution.png`: Histogram showing the distribution of nest counts.
+- `README.md`: Instructions for downloading the data, running the analysis, and testing the code.
 
 ## Tools and Libraries
+
 - Python
 - pandas
-- seaborn
 - matplotlib
+- seaborn
 - SciPy
 
 ## Running the Code
+
 ### 1. Download the Dataset
-Download the MAPPPD Version 5.0 dataset and place `AllCounts_V_5_0.csv` in the project folder.
+
+Download the MAPPPD Version 5.0 dataset from:
+
+https://www.penguinmap.com/mapppd/DownloadAll
+
+Extract the downloaded files if necessary. Place the file named `AllCounts_V_5_0.csv` in the same folder as `eda.py`.
+
 ### 2. Install Required Libraries
+
+Open a terminal in the project folder and run:
+
 ```bash
-python -m pip install pandas seaborn matplotlib scipy
+python -m pip install pandas matplotlib seaborn scipy flake8
 ```
+
 ### 3. Run the Analysis
+
 ```bash
 python eda.py
 ```
+
+The program prints the filtered dataset information, missing values, descriptive statistics, Kendall's tau results, Theil–Sen slope estimates, lag-one correlations, sensitivity analysis results, and the largest year-to-year changes.
+
+It also generates two images:
+
+- `penguin_trend.png`
+- `penguin_distribution.png`
+
+If plot windows appear, close them to allow the program to continue running.
+
 ### 4. Run the Tests
+
 ```bash
 python test_eda.py
 ```
 
-## Visualizations
-The analysis generates two figures:
-- `penguin_trend.png`: Annual nest counts from 1984 to 2024.
-- `penguin_distribution.png`: Distribution of nest counts across breeding seasons.
+Expected output:
+
+```text
+All 7 tests passed!
+```
+
+### 5. Check Code Style
+
+```bash
+python -m flake8 eda.py penguin_utils.py test_eda.py
+```
+
+No output means that Flake8 found no code style violations.
 
 ## Statistical Methods
-The analysis uses Kendall's tau to examine monotonic associations between breeding season and nest count. Theil–Sen slope estimates are used to describe changes in nest counts over time. Lag-one correlations are also calculated to investigate temporal dependence between consecutive breeding seasons. Because annual observations may not be independent, conventional p-values and confidence intervals are interpreted cautiously.
+
+We use Kendall's tau to examine the relationship between breeding season and nest count. We also calculate Theil–Sen slopes to estimate the yearly changes in the earlier and later periods.
+
+We calculate lag-one correlations using consecutive breeding seasons to check whether nest counts from nearby years may be related.
+
+To answer the third research question, we calculate the changes between consecutive seasons and find the largest increase and decrease. We exclude the change from 2019 to 2021 because the observations are two years apart.
+
+## Sensitivity Analysis
+
+To check whether extreme nest counts strongly affect the overall trend, we remove the observations with the highest and lowest counts and calculate Kendall's tau again.
+
+The original Kendall's tau is 0.258 using 40 observations. After removing the two extreme observations, Kendall's tau is 0.262 using 38 observations.
+
+The small change suggests that the overall trend is not strongly affected by these two observations. However, this does not address possible dependence between neighboring years.
 
 ## Testing
-The `test_eda.py` file includes tests for:
-- Correct year-to-year change calculations.
+
+The `test_eda.py` file contains seven tests covering:
+
+- Correct calculations of year-to-year changes.
 - Missing breeding seasons.
 - Unsorted observations.
+- Preservation of the original DataFrame when calculating yearly changes.
+- Correct filtering by location and survey method.
+- Preservation of the original DataFrame during filtering.
+- Correct lag-one correlation when some years are missing.
+
+All seven tests passed. We also checked all three Python files using Flake8.
+
+## Limitations
+
+Our analysis focuses on one penguin breeding colony, so the results should not be generalized to all Adélie penguins.
+
+Nest counts are not the same as the total number of individual penguins. We also have no observation for 2020.
+
+Because nest counts from neighboring years may be related, conventional statistical p-values and confidence intervals should be interpreted cautiously. We have not formally tested whether the trends in the two periods are significantly different.
 
 ## Project Status
-Exploratory data analysis (EDA) for CSE 163, Autumn 2026.
+
+Final Project — CSE 163, Autumn 2026.

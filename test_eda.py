@@ -1,6 +1,11 @@
+
 import pandas as pd
 
-from eda import find_yearly_changes
+from penguin_utils import (
+    filter_penguins,
+    find_yearly_changes,
+    lag_one_correlation
+)
 
 
 def test_find_yearly_changes():
@@ -51,12 +56,72 @@ def test_original_data_unchanged():
     assert data.equals(original)
 
 
+def test_filter_penguins():
+    data = pd.DataFrame({
+        "site_id": ["BRDS", "BRDS", "OTHER", "BRDS"],
+        "common_name": [
+            "adelie penguin",
+            "adelie penguin",
+            "adelie penguin",
+            "adelie penguin"
+        ],
+        "count_type": ["nests", "nests", "nests", "nests"],
+        "vantage": ["aerial", "aerial", "aerial", "ground"],
+        "season_starting": [2000, 2001, 2002, 2003],
+        "penguin_count": [100, 200, 300, 400]
+    })
+
+    result = filter_penguins(data)
+
+    assert len(result) == 2
+    assert list(result["season_starting"]) == [2000, 2001]
+    assert list(result["penguin_count"]) == [100, 200]
+
+
+def test_filter_original_data_unchanged():
+    data = pd.DataFrame({
+        "site_id": ["BRDS", "OTHER"],
+        "common_name": ["adelie penguin", "adelie penguin"],
+        "count_type": ["nests", "nests"],
+        "vantage": ["aerial", "aerial"],
+        "season_starting": [2000, 2001],
+        "penguin_count": [100, 200]
+    })
+
+    original = data.copy()
+
+    filter_penguins(data)
+
+    assert data.equals(original)
+
+
+def test_lag_one_correlation():
+    data = pd.DataFrame({
+        "season_starting": [2000, 2001, 2002, 2004, 2005],
+        "penguin_count": [100, 200, 300, 1000, 1100]
+    })
+
+    result = lag_one_correlation(data)
+
+    # Consecutive pairs are 2000-2001, 2001-2002, and 2004-2005.
+    # The gap between 2002 and 2004 must be excluded.
+    expected_current = pd.Series([200, 300, 1100])
+    expected_previous = pd.Series([100, 200, 1000])
+    expected = expected_current.corr(expected_previous)
+
+    assert abs(result - expected) < 0.000001
+
+
 def main():
     test_find_yearly_changes()
     test_missing_years()
     test_unsorted_years()
     test_original_data_unchanged()
-    print("All tests passed!")
+    test_filter_penguins()
+    test_filter_original_data_unchanged()
+    test_lag_one_correlation()
+
+    print("All 7 tests passed!")
 
 
 if __name__ == "__main__":

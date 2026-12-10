@@ -1,18 +1,14 @@
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy import stats
 
-
-def find_yearly_changes(data):
-    """
-    Returns nest count changes between consecutive breeding seasons.
-    """
-    data = data.sort_values("season_starting").copy()
-    data["year_difference"] = data["season_starting"].diff()
-    data["count_change"] = data["penguin_count"].diff()
-
-    return data[data["year_difference"] == 1]
+from penguin_utils import (
+    filter_penguins,
+    find_yearly_changes,
+    lag_one_correlation
+)
 
 
 def main():
@@ -24,18 +20,13 @@ def main():
     print("Number of columns:", len(penguins.columns))
     print("Column names:", penguins.columns)
 
-    adelie = penguins[
-        (penguins["site_id"] == "BRDS")
-        & (penguins["common_name"] == "adelie penguin")
-        & (penguins["count_type"] == "nests")
-        & (penguins["vantage"] == "aerial")
-        & (penguins["season_starting"] >= 1984)
-        & (penguins["season_starting"] <= 2024)
-    ]
+    # Filter the dataset
+    adelie = filter_penguins(penguins)
 
     print("Filtered rows:", len(adelie))
     print(adelie[["site_name", "season_starting", "penguin_count"]].head())
 
+    # Check missing values
     print("Missing values in original data:")
     print(penguins.isna().sum())
 
@@ -47,8 +38,11 @@ def main():
     missing_years = sorted(all_years - observed_years)
 
     print("Missing years:", missing_years)
+
+    # Descriptive statistics
     print("Nest count summary:")
     print(adelie["penguin_count"].describe())
+
     print("Breeding season summary:")
     print(adelie["season_starting"].describe())
 
@@ -61,28 +55,37 @@ def main():
     print("Duplicate breeding seasons:")
     print(adelie["season_starting"].duplicated().sum())
 
+    # Research Question 1: Overall trend
     years = adelie["season_starting"]
     counts = adelie["penguin_count"]
+
     result = stats.kendalltau(years, counts)
 
     print("Kendall's tau:", result.statistic)
     print("P-value:", result.pvalue)
 
+    # Sensitivity Analysis: Remove highest and lowest nest counts
+    highest_index = adelie["penguin_count"].idxmax()
+    lowest_index = adelie["penguin_count"].idxmin()
+
+    without_extremes = adelie.drop([highest_index, lowest_index])
+
+    sensitivity_result = stats.kendalltau(
+        without_extremes["season_starting"],
+        without_extremes["penguin_count"]
+    )
+
+    print("Original Kendall's tau:", result.statistic)
+    print("Kendall's tau without extremes:",
+          sensitivity_result.statistic)
+    print("Observations after removal:", len(without_extremes))
+
     adelie = adelie.sort_values("season_starting")
 
-    consecutive = adelie[
-        adelie["season_starting"].diff() == 1
-    ]
-
-    previous_counts = adelie["penguin_count"].shift(1)
-
-    lagged_counts = previous_counts.loc[consecutive.index]
-    current_counts = consecutive["penguin_count"]
-
-    lag_one_corr = current_counts.corr(lagged_counts)
-
+    lag_one_corr = lag_one_correlation(adelie)
     print("Lag-1 autocorrelation:", lag_one_corr)
 
+    # Research Question 2: Compare two periods
     earlier = adelie[
         adelie["season_starting"] <= 2003
     ]
@@ -104,31 +107,19 @@ def main():
         later["penguin_count"]
     )
 
-    earlier_previous = earlier["penguin_count"].shift(1)
-    earlier_consecutive = earlier[
-        earlier["season_starting"].diff() == 1
-    ]
-
-    earlier_corr = earlier_consecutive["penguin_count"].corr(
-        earlier_previous.loc[earlier_consecutive.index]
-    )
-
-    later_previous = later["penguin_count"].shift(1)
-    later_consecutive = later[
-        later["season_starting"].diff() == 1
-    ]
-
-    later_corr = later_consecutive["penguin_count"].corr(
-        later_previous.loc[later_consecutive.index]
-    )
+    earlier_corr = lag_one_correlation(earlier)
+    later_corr = lag_one_correlation(later)
 
     print("Earlier lag-1 correlation:", earlier_corr)
     print("Later lag-1 correlation:", later_corr)
+
     print("Earlier Kendall's tau:", earlier_result.statistic)
     print("Earlier p-value:", earlier_result.pvalue)
+
     print("Later Kendall's tau:", later_result.statistic)
     print("Later p-value:", later_result.pvalue)
 
+    # Estimate slopes for the two periods
     earlier_slope = stats.theilslopes(
         earlier["penguin_count"],
         earlier["season_starting"]
@@ -147,10 +138,11 @@ def main():
     print("Later slope CI:", later_slope.low_slope,
           later_slope.high_slope)
 
-    adelie = adelie.sort_values("season_starting")
-
+    # Visualization 1: Nest counts over time
     plot_data = adelie.set_index("season_starting")
     plot_data = plot_data.reindex(range(1984, 2025))
+
+    plt.figure()
 
     plt.plot(
         plot_data.index,
@@ -166,6 +158,7 @@ def main():
     plt.savefig("penguin_trend.png")
     plt.show()
 
+    # Visualization 2: Distribution of nest counts
     plt.figure()
 
     sns.histplot(
@@ -182,6 +175,7 @@ def main():
     plt.savefig("penguin_distribution.png")
     plt.show()
 
+    # Research Question 3: Biggest yearly changes
     consecutive_changes = find_yearly_changes(adelie)
 
     print("Year-to-year changes:")
