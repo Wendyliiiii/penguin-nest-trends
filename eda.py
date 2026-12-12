@@ -5,6 +5,7 @@ CSE 163 A, Autumn 2026
 Analyzes aerial Adélie penguin nest counts at Cape Bird South and
 generates the figures used in the project report.
 """
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -92,16 +93,19 @@ def main():
     print("Lag-1 autocorrelation:", lag_one_corr)
 
     # Research Question 2: Compare two periods
-    earlier = adelie[
-        adelie["season_starting"] <= 2003
-    ]
-
-    later = adelie[
-        adelie["season_starting"] >= 2004
-    ]
+    season_years = adelie["season_starting"]
+    earlier_mask = season_years <= 2003
+    later_mask = season_years >= 2004
+    earlier = adelie[earlier_mask]
+    later = adelie[later_mask]
 
     print("Earlier period rows:", len(earlier))
     print("Later period rows:", len(later))
+
+    earlier_mean = earlier["penguin_count"].mean()
+    later_mean = later["penguin_count"].mean()
+    print("Earlier period mean nest count:", earlier_mean)
+    print("Later period mean nest count:", later_mean)
 
     earlier_result = stats.kendalltau(
         earlier["season_starting"],
@@ -206,6 +210,55 @@ def main():
     print(biggest_decrease[
         ["season_starting", "count_change"]
     ])
+
+    # Recalculate trends for each window with all three seasons present
+    tau_values = []
+    earlier_slopes = []
+    later_slopes = []
+    slope_differences = []
+    later_below_zero = 0
+
+    for first_year in season_years:
+        last_year = first_year + 2
+        in_window = (season_years >= first_year) & (season_years <= last_year)
+
+        if len(adelie[in_window]) == 3:
+            outside_window = ~in_window
+            remaining = adelie[outside_window]
+            earlier_remaining = adelie[earlier_mask & outside_window]
+            later_remaining = adelie[later_mask & outside_window]
+
+            window_tau = stats.kendalltau(
+                remaining["season_starting"], remaining["penguin_count"]
+            ).statistic
+            earlier_window_slope = stats.theilslopes(
+                earlier_remaining["penguin_count"],
+                earlier_remaining["season_starting"]
+            ).slope
+            later_window_slope = stats.theilslopes(
+                later_remaining["penguin_count"],
+                later_remaining["season_starting"]
+            ).slope
+
+            tau_values.append(window_tau)
+            earlier_slopes.append(earlier_window_slope)
+            later_slopes.append(later_window_slope)
+            slope_differences.append(later_window_slope - earlier_window_slope)
+
+            if later_window_slope < 0:
+                later_below_zero += 1
+
+    print("Consecutive three-year windows checked:", len(tau_values))
+    if len(tau_values) > 0:
+        print("Overall Kendall's tau range:",
+              min(tau_values), "to", max(tau_values))
+        print("Earlier slope range:",
+              min(earlier_slopes), "to", max(earlier_slopes))
+        print("Later slope range:",
+              min(later_slopes), "to", max(later_slopes))
+        print("Later slope minus earlier slope range:",
+              min(slope_differences), "to", max(slope_differences))
+        print("Later slopes below zero:", later_below_zero)
 
 
 if __name__ == "__main__":
