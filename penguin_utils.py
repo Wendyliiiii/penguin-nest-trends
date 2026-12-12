@@ -32,7 +32,7 @@ def filter_penguins(data: pd.DataFrame) -> pd.DataFrame:
 def find_yearly_changes(data: pd.DataFrame) -> pd.DataFrame:
     """
     Returns nest count changes between consecutive breeding seasons.
-    
+
     The input data contains season_starting and penguin_count columns.
     The returned DataFrame is sorted by season and includes year_difference
     and count_change columns for pairs one year apart.
