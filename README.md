@@ -115,6 +115,8 @@ The original Kendall's tau is 0.258 using 40 observations. After removing the tw
 
 The small change suggests that the overall trend is not strongly affected by these two observations. However, this does not address possible dependence between neighboring years.
 
+We also remove one window of three consecutive observed breeding seasons at a time. The 2020 gap breaks the sequence. For each of the 36 windows, the script keeps the 2003/2004 split and recalculates the overall Kendall's tau, both Theil–Sen slopes, and the later slope minus the earlier slope. The output gives the range for each estimate and the number of times the later slope falls below zero. This shows how sensitive the estimates are to the years included.
+
 ## Testing
 
 The `test_eda.py` file contains seven tests covering:
