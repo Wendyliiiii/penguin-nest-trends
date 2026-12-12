@@ -5,6 +5,7 @@ CSE 163 A, Autumn 2026
 Tests the survey filtering, consecutive-season differences, and
 lag-one correlation on small DataFrames with known results.
 """
+
 import pandas as pd
 
 from penguin_utils import (
@@ -14,7 +15,8 @@ from penguin_utils import (
 )
 
 
-def test_find_yearly_changes():
+def test_find_yearly_changes() -> None:
+    """Check that yearly changes equal the differences between counts."""
     data = pd.DataFrame({
         "season_starting": [2000, 2001, 2002],
         "penguin_count": [100, 150, 120]
@@ -25,7 +27,8 @@ def test_find_yearly_changes():
     assert list(result["count_change"]) == [50, -30]
 
 
-def test_missing_years():
+def test_missing_years() -> None:
+    """Check that yearly changes skip pairs across missing seasons."""
     data = pd.DataFrame({
         "season_starting": [2018, 2019, 2021, 2022],
         "penguin_count": [100, 150, 300, 250]
@@ -37,7 +40,8 @@ def test_missing_years():
     assert list(result["count_change"]) == [50, -50]
 
 
-def test_unsorted_years():
+def test_unsorted_years() -> None:
+    """Check that years are sorted before their count changes are computed."""
     data = pd.DataFrame({
         "season_starting": [2002, 2000, 2001],
         "penguin_count": [120, 100, 150]
@@ -49,7 +53,8 @@ def test_unsorted_years():
     assert list(result["count_change"]) == [50, -30]
 
 
-def test_original_data_unchanged():
+def test_original_data_unchanged() -> None:
+    """Check that computing yearly changes preserves the input DataFrame."""
     data = pd.DataFrame({
         "season_starting": [2000, 2001, 2002],
         "penguin_count": [100, 150, 120]
@@ -62,7 +67,8 @@ def test_original_data_unchanged():
     assert data.equals(original)
 
 
-def test_filter_penguins():
+def test_filter_penguins() -> None:
+    """Check that filtering excludes other sites and survey methods."""
     data = pd.DataFrame({
         "site_id": ["BRDS", "BRDS", "OTHER", "BRDS"],
         "common_name": [
@@ -84,7 +90,8 @@ def test_filter_penguins():
     assert list(result["penguin_count"]) == [100, 200]
 
 
-def test_filter_original_data_unchanged():
+def test_filter_original_data_unchanged() -> None:
+    """Check that filtering preserves the original DataFrame."""
     data = pd.DataFrame({
         "site_id": ["BRDS", "OTHER"],
         "common_name": ["adelie penguin", "adelie penguin"],
@@ -101,7 +108,8 @@ def test_filter_original_data_unchanged():
     assert data.equals(original)
 
 
-def test_lag_one_correlation():
+def test_lag_one_correlation() -> None:
+    """Check that the correlation uses only consecutive-season pairs."""
     data = pd.DataFrame({
         "season_starting": [2000, 2001, 2002, 2004, 2005],
         "penguin_count": [100, 200, 300, 1000, 1100]
