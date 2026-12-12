@@ -1,4 +1,10 @@
+"""
+Melody Qu and Wendy Li
+CSE 163 A, Autumn 2026
 
+Tests the survey filtering, consecutive-season differences, and
+lag-one correlation on small DataFrames with known results.
+"""
 import pandas as pd
 
 from penguin_utils import (
