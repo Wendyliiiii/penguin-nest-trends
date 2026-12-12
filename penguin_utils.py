@@ -1,4 +1,10 @@
+"""
+Melody Qu and Wendy Li
+CSE 163 A, Autumn 2026
 
+Filters survey records and computes consecutive-season changes
+and correlations for the nest count analysis.
+"""
 def filter_penguins(data):
     """
     Returns aerial Adelie penguin nest counts from Cape Bird South
