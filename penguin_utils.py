@@ -5,10 +5,17 @@ CSE 163 A, Autumn 2026
 Filters survey records and computes consecutive-season changes
 and correlations for the nest count analysis.
 """
-def filter_penguins(data):
+
+import pandas as pd
+
+
+def filter_penguins(data: pd.DataFrame) -> pd.DataFrame:
     """
-    Returns aerial Adelie penguin nest counts from Cape Bird South
-    for breeding seasons 1984 through 2024.
+    Return the Cape Bird South records used in the analysis.
+
+    The input data contains MAPPPD survey records. The returned DataFrame
+    contains a copy of the rows for aerial Adélie nest counts from the
+    1984 through 2024 breeding seasons.
     """
     adelie = data[
         (data["site_id"] == "BRDS")
@@ -22,9 +29,13 @@ def filter_penguins(data):
     return adelie.copy()
 
 
-def find_yearly_changes(data):
+def find_yearly_changes(data: pd.DataFrame) -> pd.DataFrame:
     """
     Returns nest count changes between consecutive breeding seasons.
+    
+    The input data contains season_starting and penguin_count columns.
+    The returned DataFrame is sorted by season and includes year_difference
+    and count_change columns for pairs one year apart.
     """
     data = data.sort_values("season_starting").copy()
     data["year_difference"] = data["season_starting"].diff()
@@ -33,9 +44,12 @@ def find_yearly_changes(data):
     return data[data["year_difference"] == 1]
 
 
-def lag_one_correlation(data):
+def lag_one_correlation(data: pd.DataFrame) -> float:
     """
-    Returns the correlation between consecutive season nest counts.
+    Return the Pearson correlation between nest counts one year apart.
+
+    The input data contains season_starting and penguin_count columns.
+    The correlation uses only pairs from consecutive breeding seasons.
     """
     data = data.sort_values("season_starting").copy()
 
