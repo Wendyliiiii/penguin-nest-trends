@@ -1,4 +1,10 @@
+"""
+Melody Qu and Wendy Li
+CSE 163 A, Autumn 2026
 
+Analyzes aerial Adélie penguin nest counts at Cape Bird South and
+generates the figures used in the project report.
+"""
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
