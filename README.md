@@ -10,7 +10,7 @@ This project examines changes in Adélie penguin nest counts at Cape Bird South,
 ## Research Questions
 
 1. What is the overall trend in nest counts from 1984 to 2024?
-2. Are the trends different between 1984–2003 and 2004–2024?
+2. How do the estimated trends compare between 1984–2003 and 2004–2024?
 3. Which consecutive years had the biggest increase and decrease in nest counts?
 
 ## Dataset
